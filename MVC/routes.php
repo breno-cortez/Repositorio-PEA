@@ -7,7 +7,6 @@
     $routes = [
         'GET' => [
             '/' => ['HomeController', 'index'],
-            '/comunidade' => ['ComunidadeController', 'comunidade']
         ]
     ];
 ?>

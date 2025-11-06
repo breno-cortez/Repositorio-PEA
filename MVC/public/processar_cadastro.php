@@ -2,7 +2,7 @@
 
     require_once __DIR__ . '/../config.php';
     require_once __DIR__ . '/../lib/Database.php';
-    require_once __DIR__ . '/../lib/UserRepository.php';
+    require_once __DIR__ . '/../lib/AtividadeRepository.php';
 
     $fullname = isset($_POST['full_name']) ? trim($_POST['full_name']) : null;
     $username = isset($_POST['username']) ? trim($_POST['username']) : null;
@@ -27,7 +27,7 @@
     try{
         $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);     
 
-        $repo = new UserRepository($pdo);
+        $repo = new AtividadeRepository($pdo);
 
         $id = $repo->create(
             $fullname, 
