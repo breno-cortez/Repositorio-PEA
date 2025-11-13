@@ -3,7 +3,6 @@
     require_once __DIR__ . '/../routes.php';
     require_once __DIR__ . '/../app/helpers.php';
     require_once __DIR__ . '/../app/controllers/HomeController.php';
-    require_once __DIR__ . '/../app/controllers/ComunidadeController.php';
 
     // Normalizar URI
     $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
