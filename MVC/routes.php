@@ -6,7 +6,10 @@
     */
     $routes = [
         'GET' => [
-            '/' => ['HomeController', 'index'],
+            '/' => ['HomeController', 'index']
+        ],
+        'POST' => [
+            '/cadastrar' => ['CadastrarAtividadeController', 'index']
         ]
     ];
 ?>

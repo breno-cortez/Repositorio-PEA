@@ -8,7 +8,7 @@ class AtividadeRepository{
         $this->pdo = $db;
     }
 
-    public function create(
+    public function insert(
         string $nome,
         string $data_atividade,
         string $hora,
@@ -19,8 +19,6 @@ class AtividadeRepository{
         $sql = "INSERT INTO ATIVIDADES(nome, data_atividade, hora, sala, id_disciplina)
             VALUES(:nome, :data_atividade, :hora, :sala, (SELECT ID_DISCIPLINA FROM DISCIPLINAS WHERE NOME = :disciplina))";
         $stmt = $this->pdo->prepare($sql);
-
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
         $stmt->execute([
             ':nome' => $nome,

@@ -16,10 +16,11 @@ class Database {
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
-        ]);        
+        ]);
     }catch (PDOException $e){
 
         echo "<p>Erro ao salvar: ".htmlspecialchars($e->getMessage())."</p>";
+        exit;
     }
 
         return $pdo;

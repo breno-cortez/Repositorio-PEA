@@ -1,0 +1,129 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    color: #ffffff; /* texto branco para contraste */
+  }
+
+h1 {
+    font-weight: 600;
+    color: #ffffff; /* verde escuro do título */
+}
+
+/* ---- ESTILO DOS CARDS ---- */
+.card {
+    border-radius: 15px;
+    background-color: #1b3b1b; /* 👈 verde escuro principal */
+    color: #f1f1f1;
+    border: none;
+    transition: background-color 0.3s ease;
+}
+
+.card:hover {
+    background-color: #204b20; /* um pouco mais claro ao passar o mouse */
+}
+
+/* ---- BOTÃO ---- */
+.btn-dark {
+    background-color: #0d1f0d;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-dark:hover {
+    background-color: #000;
+    transform: scale(1.02);
+}
+
+/* ======= Linhas verticais entre colunas do FORM ======= */
+/* aplica borda direita nas colunas do formulário, exceto na última */
+.form-row-vr .col-6,
+.form-row-vr .col-12,
+.form-row-vr .col-md-3 {
+  border-right: 1px solid rgba(255,255,255,0.12);
+  padding-right: 1rem; /* espaço interno à direita */
+}
+
+/* remove a borda da última coluna */
+.form-row-vr .col-6:last-child,
+.form-row-vr .col-12:last-child,
+.form-row-vr .col-md-3:last-child {
+  border-right: none;
+  padding-right: 0.25rem;
+}
+
+/* ajuste estético para o label ficar alinhado */
+.form-row-vr .form-label {
+  margin-bottom: .25rem;
+  color: inherit;
+}
+
+/* ======= Linhas verticais entre colunas da TABELA ======= */
+/* aplica borda direita em th e td (exceto última célula) */
+.table.table-vr thead th,
+.table.table-vr tbody td {
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+/* remove a borda da última célula de cada linha */
+.table.table-vr thead th:last-child,
+.table.table-vr tbody td:last-child {
+  border-right: none;
+}
+
+/* mantém o visual no cabeçalho */
+.table.table-vr thead th {
+  border-bottom: 1px solid rgba(0,0,0,0.2);
+}
+
+/* ======= RESPONSIVIDADE: remove linhas verticais em telas pequenas ======= */
+@media (max-width: 767.98px) {
+  .form-row-vr .col-6,
+  .form-row-vr .col-12,
+  .form-row-vr .col-md-3 {
+    border-right: none;
+    padding-right: .5rem;
+    padding-left: .5rem;
+  }
+
+  .table.table-vr thead th,
+  .table.table-vr tbody td {
+    border-right: none;
+  }
+
+  /* opcional: mostrar separador horizontal entre campos do formulário no celular */
+  .form-row-vr .col-12 {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    padding-bottom: .75rem;
+    margin-bottom: .75rem;
+  }
+}
+
+/* Garante que a linha da tabela mantenha a cor original */
+.table tbody tr {
+  background-color: #2b2b2b !important; /* cor cinza escuro, igual ao fundo */
+  color: white;
+}
+
+/* Evita fundo branco quando passa o mouse */
+.table-hover tbody tr:hover {
+  background-color: #3a3a3a !important;
+}
+
+/* Remove qualquer fundo branco do botão */
+.btn-danger {
+  background-color: #dc3545 !important;
+  border: none;
+  color: white;
+}
+
+/* ---- RESPONSIVIDADE ---- */
+@media (max-width: 576px) {
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    .card {
+        padding: 1rem !important;
+    }
+}
