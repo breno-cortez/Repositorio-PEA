@@ -5,9 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $titulo?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/resources/styles.css">
+    <link rel="icon" type="image/x-icon" href="/resources/pea.ico">
+    
 </head>
 <body class="body bg-dark">
+<?php
+    if (isset($_GET['mensagem'])) {
+        ?>
+        <script>
+            alert("<?= htmlspecialchars($_GET['mensagem']) ?>");
+        </script>
+    <?php
+    }
+?>
 <div class="container-fluid py-4 px-3 px-md-5">
     <h1 class="text-center mb-4">Agenda de Atividades Escolares (PEA)</h1>
     <!-- Professor -->
@@ -43,11 +54,24 @@
                 <label class="form-label text-center" for="disciplina">Disciplina</label>
                 <select name="disciplina" id="disciplina" class="form-control" required>
                     <option value="">Selecione...</option>
-                    <option value="Matemática">Matemática</option>
-                    <option value="Português">Português</option>
-                    <option value="História">História</option>
-                    <option value="Geografia">Geografia</option>
-                    <option value="Inglês">Inglês</option>
+<?php
+    require_once __DIR__ . '/../../config.php';
+    require_once __DIR__ . '/../../lib/Database.php';
+    require_once __DIR__ . '/../../lib/AtividadeRepository.php';
+    try{
+        $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);     
+
+        $repo = new AtividadeRepository($pdo);
+
+        $disciplinas = $repo->selectDisciplinas();
+        foreach ($disciplinas as $disciplina) {
+            echo "<option value='" . $disciplina['id_disciplina'] . "'>" . $disciplina['nome'] . "</option>";
+        }
+
+    } catch(PDOException $e){
+        echo "<option disabled>Erro ao carregar disciplinas</option>";
+    }
+?>
                 </select>
             </div>
 
@@ -57,32 +81,99 @@
         </form>
             <!-- Coordenador -->
         <div class="col-12 d-flex justify-content-center gap-3 mt-3">
-            <button type="button" class="btn btn-dark px-5 py-2 rounded-2">Cadastrar Turma</button>
-            <button type="button" class="btn btn-dark px-5 py-2 rounded-2">Cadastrar Disciplina</button>
+            <a href=""><button type="button" class="btn btn-dark px-5 py-2 rounded-2">Cadastrar Turma</button></a>
+            <a href=""><button type="button" class="btn btn-dark px-5 py-2 rounded-2">Cadastrar Disciplina</button></a>
         </div>
     </div>
 
     <div class="card p-3 shadow-sm">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-3">
-        <h4 class="mb-2 mb-md-0 text-center text-md-start">Lista de Tarefas</h4>
-        <!-- Adicionar contador de quantidade de tarefas pela frente -->
-    </div>
-
-    <div class="table-responsive rounded-1">
-        <table class="table table-striped table-hover align-middle table-vr">
-            <thead class="table-header-dark">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle table-vr ">
+            <thead class="table-header-dark ">
                 <tr>
-                    <th>Dia</th>
-                    <th>Mês</th>
-                    <th>Ano</th>
-                    <th>Matéria</th>
-                    <th>Atividade/Prova</th>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th>Atividade</th>
+                    <th>Disciplina</th>
+                    <th>Sala</th>
                     <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
-                <!-- Adicionar select das atividades -->
+<?php
+    require_once __DIR__ . '/../../config.php';
+    require_once __DIR__ . '/../../lib/Database.php';
+    require_once __DIR__ . '/../../lib/AtividadeRepository.php';
+    date_default_timezone_set('America/Sao_Paulo');
+    $counter=0;
+
+    try {
+        $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);
+        $repo = new AtividadeRepository($pdo);
+
+        $atividades = $repo->select();
+        foreach ($atividades as $atividade) {
+            # Formatação da data
+            $data = new DateTime($atividade['data_atividade']);
+            $ano = $data->format('Y');
+            $mes = $data->format('m');
+            $dia = $data->format('d');
+
+            # Veifica se o dia já passou
+            if((int)$dia-(int)date('d')<0){
+                continue;
+            }
+
+            # Formatações condicionais
+            if($ano == date('Y')){
+                $ano = '';
+            } else{
+                $ano = '/'.$ano;
+            }
+            ## Formatação do mês e dia
+            if($mes == date('m')){
+                $mes = '';
+                if($dia == date('d')){
+                    $dia = 'Hoje ';
+                } elseif($dia == date('d')+1){
+                    $dia = 'Amanhã ';
+                } else{
+                    $dia = "Em ".$dia-date('d')." dias";
+                }
+            } else{
+                $mes = '/'.$mes;
+            }
+
+            # Hora formatada
+            $tempo = new DateTime($atividade['hora']);
+            $tempo = $tempo->format('H:i');
+
+            echo "<tr id='{$atividade['id_atividade']}'>";
+            echo "<td>$dia$mes$ano</td>";
+            echo "<td>$tempo</td>";
+            echo "<td>{$atividade['nome']}</td>";
+            echo "<td>{$atividade['disciplina']}</td>";
+            echo "<td>{$atividade['sala']}</td>";
+            echo "
+                <td>
+                    <form method='POST' action='/deletar' onsubmit=\"return confirm('Tem certeza que deseja deletar esta tarefa?');\">
+                        <input type='hidden' name='id_atividade' id='id_atividade' value='{$atividade['id_atividade']}'>
+                        <button type='submit' class='btn btn-sm btn-danger'>Deletar</button>
+                    </form>
+                </td>";
+            echo "</tr>";
+            
+            $counter++;
+        }
+    } catch (PDOException $e) {
+        echo "<tr><td colspan='4'>Erro ao carregar atividades</td></tr>";
+    }
+?>
             </tbody>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-3">
+                <h4 class="mb-2 mb-md-0 text-center text-md-start">Lista de Tarefas</h4>
+                <small>Total: <?= $counter ?> tarefa<?= $counter!=1 ?"s" : "" ?> </small>
+            </div>
         </table>
     </div>
 </div>

@@ -21,7 +21,7 @@
         foreach($erros as $e){
             echo "<li>".$e."</li>";
         }
-        echo "</ul><a href='cadastro.php'>Voltar</a>";
+        echo "</ul><a href='/'>Voltar</a>";
         exit;
     }
 
@@ -40,9 +40,9 @@
 
     } catch(PDOException $e){
         echo "<p>Erro ao salvar: ".$e->getMessage()."</p>";
+        exit;
     }
     ?>
 <script language="JavaScript">
-    alert("Atividade Adicionada Com Sucesso!");
-    window.location = '/';
+    window.location = "/?mensagem=Atividade%20Adicionada%20com%20Sucesso!";
 </script>

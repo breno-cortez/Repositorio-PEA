@@ -4,6 +4,7 @@
     require_once __DIR__ . '/../app/helpers.php';
     require_once __DIR__ . '/../app/controllers/HomeController.php';
     require_once __DIR__ . '/../app/controllers/CadastrarAtividadeController.php';
+    require_once __DIR__ . '/../app/controllers/DeletarController.php';
 
     // Normalizar URI
     $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

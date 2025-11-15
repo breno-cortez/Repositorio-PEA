@@ -17,7 +17,7 @@ class AtividadeRepository{
     ) : int 
     {
         $sql = "INSERT INTO ATIVIDADES(nome, data_atividade, hora, sala, id_disciplina)
-            VALUES(:nome, :data_atividade, :hora, :sala, (SELECT ID_DISCIPLINA FROM DISCIPLINAS WHERE NOME = :disciplina))";
+            VALUES(:nome, :data_atividade, :hora, :sala, :id_disciplina)";
         $stmt = $this->pdo->prepare($sql);
 
         $stmt->execute([
@@ -25,7 +25,7 @@ class AtividadeRepository{
             ':data_atividade' => $data_atividade,
             ':hora' => $hora,
             ':sala' => $sala,
-            ':disciplina' => $disciplina
+            ':id_disciplina' => $disciplina
         ]);
 
         return (int)$this->pdo->lastInsertId();
@@ -34,7 +34,7 @@ class AtividadeRepository{
     public function delete(
         int $id
     ){
-        $sql = "delete from atividades where id=:id";
+        $sql = "delete from atividades where id_atividade=:id";
         $stmt = $this->pdo->prepare($sql);
 
         $stmt->execute([
@@ -43,10 +43,23 @@ class AtividadeRepository{
     }
     public function select(): array
     {
-        $sql = "SELECT id_atividade, nome, data_atividade, hora, sala
-                FROM atividades";
+        $sql = "SELECT id_atividade, atividades.nome, data_atividade, hora, sala, disciplinas.nome as disciplina
+        FROM atividades, disciplinas 
+        WHERE atividades.ID_DISCIPLINA = disciplinas.ID_DISCIPLINA
+        ORDER BY data_atividade ASC, hora ASC;";
         
-        $stmt = $this->pdo->query($sql);
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function selectDisciplinas(): array
+    {
+        $sql = "SELECT id_disciplina, nome FROM disciplinas;";
+        
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

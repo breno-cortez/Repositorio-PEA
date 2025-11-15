@@ -9,7 +9,8 @@
             '/' => ['HomeController', 'index']
         ],
         'POST' => [
-            '/cadastrar' => ['CadastrarAtividadeController', 'index']
+            '/cadastrar' => ['CadastrarAtividadeController', 'index'],
+            '/deletar' => ['DeletarController', 'index']
         ]
     ];
 ?>
