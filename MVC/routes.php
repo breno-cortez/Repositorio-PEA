@@ -6,9 +6,12 @@
     */
     $routes = [
         'GET' => [
-            '/' => ['HomeController', 'index']
+            '/' => ['HomeController', 'index'],
+            '/login' => ['LoginController', 'index'],
+            '/logout' => ['LogoutController', 'index']
         ],
         'POST' => [
+            '/' => ['HomeController', 'index'],
             '/cadastrar' => ['CadastrarAtividadeController', 'index'],
             '/deletar' => ['DeletarController', 'index']
         ]

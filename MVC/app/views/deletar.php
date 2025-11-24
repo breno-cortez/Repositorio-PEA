@@ -29,7 +29,7 @@
         echo "<p>Erro ao salvar: ".$e->getMessage()."</p>";
         exit;
     }
-    ?>
-    <script language="JavaScript">
-    window.location = "/?mensagem=Atividade%20Deletada%20com%20Sucesso!";
-</script>
+    $mensagem = urlencode("Atividade Deletada com Sucesso!");
+    header("Location: /?mensagem=$mensagem");
+    exit;
+?>

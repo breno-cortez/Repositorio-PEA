@@ -1,3 +1,46 @@
+<?php
+    require_once __DIR__ . '/../../config.php';
+    require_once __DIR__ . '/../../lib/Database.php';
+    require_once __DIR__ . '/../../lib/UserRepository.php';
+    session_start();
+
+    if(isset($_SESSION['bv']) && isset($_SESSION['password'])){
+        $bv = $_SESSION['bv'];
+        $password = $_SESSION['password'];
+    } else{
+        $bv = isset($_POST['username']) ? trim($_POST['username']) : null;
+        $password = isset($_POST['password']) ? trim($_POST['password']) : null;
+        $erros = [];
+        if($bv === null || $bv === '') $erros[] = "BV é obrigatório";
+        if($password === null || $password === '') $erros[] = "Senha é obrigatória";
+    
+        if($erros){
+            echo "<h3>Erros:</h3><ul>";
+            foreach($erros as $e){
+                echo "<li>".$e."</li>";
+            }
+            echo "</ul><a href='/login'>Realizar login</a>";
+            exit;
+        }
+    
+        $_SESSION['bv'] = $bv;
+        $_SESSION['password'] = $password;
+    }
+
+    try{
+        $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);     
+
+        $repouser = new UserRepository($pdo);
+
+        $tipo = $repouser->selectTipo(
+            $bv
+        );
+
+    } catch(PDOException $e){
+        echo "<p>Erro ao salvar: ".$e->getMessage()."</p>";
+        exit;
+    }
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -20,7 +63,17 @@
     }
 ?>
 <div class="container-fluid py-4 px-3 px-md-5">
-    <h1 class="text-center mb-4">Agenda de Atividades Escolares (PEA)</h1>
+    <div class="row d-flex justify-content-between align-items-center">
+        <form action ="/logout" class="row d-flex justify-content-between align-items-center">
+            <h1 class="text-center mb-4 col-12 col-md-10">
+                Agenda de Atividades Escolares (PEA)
+            </h1>
+            <div class="col-12 col-md-2 d-flex justify-content-md-end justify-content-center mb-4">
+                <button type="submit" class="btn btn-danger btn-md px-3 py-1">Logout</button>
+            </div>
+        </form>
+    </div>
+<?php if ($tipo[0]["TIPO"] === "Professor" || $tipo[0]["TIPO"] === "Coordenador"): ?>
     <!-- Professor -->
     <div class="card p-4 shadow-sm mb-4">
         <h4 class="text-center mb-4">Adicionar Nova Tarefa</h4>
@@ -55,12 +108,9 @@
                 <select name="disciplina" id="disciplina" class="form-control" required>
                     <option value="">Selecione...</option>
 <?php
-    require_once __DIR__ . '/../../config.php';
-    require_once __DIR__ . '/../../lib/Database.php';
     require_once __DIR__ . '/../../lib/AtividadeRepository.php';
     try{
-        $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);     
-
+        $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);
         $repo = new AtividadeRepository($pdo);
 
         $disciplinas = $repo->selectDisciplinas();
@@ -79,17 +129,21 @@
                 <button type="submit" class="btn btn-dark px-5 py-2 w-100 w-md-auto">Adicionar Tarefa</button>
             </div>
         </form>
+<?php endif; ?>
+
+<?php if ($tipo[0]["TIPO"] === "Coordenador"): ?>
             <!-- Coordenador -->
         <div class="col-12 d-flex justify-content-center gap-3 mt-3">
             <a href=""><button type="button" class="btn btn-dark px-5 py-2 rounded-2">Cadastrar Turma</button></a>
             <a href=""><button type="button" class="btn btn-dark px-5 py-2 rounded-2">Cadastrar Disciplina</button></a>
         </div>
+<?php endif; ?>
     </div>
 
-    <div class="card p-3 shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle table-vr ">
-            <thead class="table-header-dark ">
+<div class="card p-3 shadow-sm">
+<div class="table-responsive">
+    <table class="table table-hover align-middle table-vr ">
+        <thead class="table-header-dark">
                 <tr>
                     <th>Data</th>
                     <th>Hora</th>
@@ -100,18 +154,17 @@
                 </tr>
             </thead>
             <tbody>
+
 <?php
-    require_once __DIR__ . '/../../config.php';
-    require_once __DIR__ . '/../../lib/Database.php';
     require_once __DIR__ . '/../../lib/AtividadeRepository.php';
     date_default_timezone_set('America/Sao_Paulo');
-    $counter=0;
 
     try {
         $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);
         $repo = new AtividadeRepository($pdo);
 
         $atividades = $repo->select();
+
         foreach ($atividades as $atividade) {
             # Formatação da data
             $data = new DateTime($atividade['data_atividade']);
@@ -120,7 +173,7 @@
             $dia = $data->format('d');
 
             # Veifica se o dia já passou
-            if((int)$dia-(int)date('d')<0){
+            if($data<new DateTime('today')){
                 continue;
             }
 
@@ -162,8 +215,6 @@
                     </form>
                 </td>";
             echo "</tr>";
-            
-            $counter++;
         }
     } catch (PDOException $e) {
         echo "<tr><td colspan='4'>Erro ao carregar atividades</td></tr>";
@@ -172,7 +223,18 @@
             </tbody>
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-3">
                 <h4 class="mb-2 mb-md-0 text-center text-md-start">Lista de Tarefas</h4>
-                <small>Total: <?= $counter ?> tarefa<?= $counter!=1 ?"s" : "" ?> </small>
+<?php
+            if($repo->selectAtividadesPendentes() > 0){
+                if($repo->selectAtividadesPendentes() > 1){
+                    $plural = "s";
+                } else{
+                    $plural = "";
+                }
+                echo "<div class='p'y-2 px-3 mb-3 rounded-2 bg-warning text-dark text-center'>
+                        Você possui <strong>".$repo->selectAtividadesPendentes()."</strong> tarefa".$plural." pendente".$plural."!".
+                        "</div>";
+            }
+?>
             </div>
         </table>
     </div>

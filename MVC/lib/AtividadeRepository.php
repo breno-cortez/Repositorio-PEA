@@ -62,4 +62,15 @@ class AtividadeRepository{
         
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function selectAtividadesPendentes(): int
+    {
+        $sql = "SELECT count(*) as total FROM atividades WHERE DATA_ATIVIDADE>=current_date();";
+        
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+        
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return (int)$result['total'];
+    }
 }
