@@ -1,5 +1,4 @@
-CREATE DATABASE IF NOT EXISTS PEA;
-USE PEA;
+# Removi o USE e o Create Table porque estava causando problemas no database.php
 
 CREATE TABLE IF NOT EXISTS DISCIPLINAS(
 	ID_DISCIPLINA INT AUTO_INCREMENT PRIMARY KEY,

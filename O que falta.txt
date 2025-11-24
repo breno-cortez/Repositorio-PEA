@@ -1,2 +1,2 @@
-Dar exec automático no banco
+Trocar a rota '\' por '\agenda' e '\login' por '\'
 Update de atividades

@@ -4,7 +4,7 @@ class AtividadeRepository{
 
     private $pdo;
 
-    public function __construct(\PDO $db){        
+    public function __construct(\PDO $db){
         $this->pdo = $db;
     }
 

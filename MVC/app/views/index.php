@@ -11,9 +11,10 @@
         $bv = isset($_POST['username']) ? trim($_POST['username']) : null;
         $password = isset($_POST['password']) ? trim($_POST['password']) : null;
         $erros = [];
+
         if($bv === null || $bv === '') $erros[] = "BV é obrigatório";
         if($password === null || $password === '') $erros[] = "Senha é obrigatória";
-    
+        
         if($erros){
             echo "<h3>Erros:</h3><ul>";
             foreach($erros as $e){
@@ -22,20 +23,24 @@
             echo "</ul><a href='/login'>Realizar login</a>";
             exit;
         }
-    
         $_SESSION['bv'] = $bv;
         $_SESSION['password'] = $password;
     }
 
     try{
         $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);     
-
+       
         $repouser = new UserRepository($pdo);
-
+        if(!$repouser->selectBVSenha($bv, $password)){
+            echo "<h3>Erro:</h3><ul>";
+            echo "<li>BV ou senha incorretos</li>";
+            echo "</ul><a href='/login'>Realizar login</a>";
+            exit;
+        }
         $tipo = $repouser->selectTipo(
             $bv
         );
-
+    
     } catch(PDOException $e){
         echo "<p>Erro ao salvar: ".$e->getMessage()."</p>";
         exit;
