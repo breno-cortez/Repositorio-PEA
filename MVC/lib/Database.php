@@ -2,14 +2,6 @@
 
 class Database {
 
-    public static function criarDB(
-        string $host,
-        string $user,
-        string $pass
-    ){
-        
-    }
-
     public static function connect(
         string $host,
         string $db,

@@ -1,0 +1,22 @@
+O banco de dados é executado assim que você entra em localhost:ip/
+
+Execute o inserts.sql para inserir usuários.
+
+Deixamos alguns inserts já feitos em inserts.sql para facilitar
+Os usuários são:
+
+Aluno
+Username: BV001
+Senha: 123
+
+Aluno
+Username: BV002
+Senha: 123
+
+Professor
+Username: BV900
+Senha: 123
+
+Coordenador
+Username: BV800
+Senha: 123

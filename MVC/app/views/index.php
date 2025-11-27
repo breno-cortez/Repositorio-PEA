@@ -3,6 +3,7 @@
     require_once __DIR__ . '/../../lib/Database.php';
     require_once __DIR__ . '/../../lib/UserRepository.php';
     session_start();
+    $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);
 
     if(isset($_SESSION['bv']) && isset($_SESSION['password'])){
         $bv = $_SESSION['bv'];
@@ -28,13 +29,12 @@
     }
 
     try{
-        $pdo = Database::connect($DB_HOST, $DB_NAME, $DB_USER, $DB_PASS);     
-       
         $repouser = new UserRepository($pdo);
         if(!$repouser->selectBVSenha($bv, $password)){
             echo "<h3>Erro:</h3><ul>";
             echo "<li>BV ou senha incorretos</li>";
             echo "</ul><a href='/login'>Realizar login</a>";
+            session_destroy();
             exit;
         }
         $tipo = $repouser->selectTipo(
@@ -155,7 +155,11 @@
                     <th>Atividade</th>
                     <th>Disciplina</th>
                     <th>Sala</th>
-                    <th>Ações</th>
+<?php
+    if($tipo[0]["TIPO"] != "Aluno"){
+        echo "<th>Ações</th>";
+    }
+?>
                 </tr>
             </thead>
             <tbody>
@@ -185,10 +189,7 @@
             # Formatações condicionais
             if($ano == date('Y')){
                 $ano = '';
-            } else{
-                $ano = '/'.$ano;
-            }
-            ## Formatação do mês e dia
+                ## Formatação do mês e dia
             if($mes == date('m')){
                 $mes = '';
                 if($dia == date('d')){
@@ -201,6 +202,10 @@
             } else{
                 $mes = '/'.$mes;
             }
+            } else{
+                $mes = '/'.$mes;
+                $ano = '/'.$ano;
+            }
 
             # Hora formatada
             $tempo = new DateTime($atividade['hora']);
@@ -212,13 +217,15 @@
             echo "<td>{$atividade['nome']}</td>";
             echo "<td>{$atividade['disciplina']}</td>";
             echo "<td>{$atividade['sala']}</td>";
-            echo "
-                <td>
+                       
+            if($tipo[0]["TIPO"] != "Aluno"){
+                echo "<td>
                     <form method='POST' action='/deletar' onsubmit=\"return confirm('Tem certeza que deseja deletar esta tarefa?');\">
                         <input type='hidden' name='id_atividade' id='id_atividade' value='{$atividade['id_atividade']}'>
                         <button type='submit' class='btn btn-sm btn-danger'>Deletar</button>
                     </form>
                 </td>";
+            }
             echo "</tr>";
         }
     } catch (PDOException $e) {
